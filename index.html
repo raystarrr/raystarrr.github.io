@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Good Points</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+:root{--bh:31;--ah:29;--acc:hsl(var(--ah) 100% 50%);--bl:91%;--bg:hsl(var(--bh) 100% var(--bl));--ink:hsl(var(--ah) 100% 8%);--cardink:var(--ink);--card:#fff;--den:hsl(var(--bh) 100% 90%);--ink2:hsl(var(--ah) 100% 5%)}
+body{margin:0;min-height:100vh}
+main{max-width:34rem;margin:auto;padding:16px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px dashed currentColor;outline-offset:3px}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:10px 0;overflow-wrap:anywhere}
+li>div{min-width:0}
+form{display:grid;gap:10px;justify-items:start}
+input{width:100%;padding:10px}
+.total{font-size:4rem;font-weight:600;margin:8px 0}
+dialog{max-width:20rem;padding:20px}
+dialog::backdrop{background:#0009}
+
+.handler{color-scheme:dark;font-family:'VT323',monospace;color:#fff;background:#000}
+.handler{font-size:1.25rem;line-height:1.2}
+.handler main{max-width:none;padding:1.25rem 1.5rem 7.5rem}
+.handler p,.handler h2,.handler nav,.handler ul{margin:0 0 1.5rem}
+#cli{position:fixed;left:0;right:0;bottom:0;background:#000;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+#cli:not([hidden]){display:flex;gap:1ch}
+#line{flex:1;min-width:0;background:none;color:#fff;border:0;outline:0;padding:0}
+.handler #msg:not(:empty){position:fixed;left:16px;bottom:calc(2.5em + env(safe-area-inset-bottom,0px));margin:0}
+nav:empty{display:none}
+.handler .e{border-right:4px solid;padding-right:10px}
+.handler .reward{border-color:#3ddc68}
+.handler .penalty{border-color:#ff4d4d}
+.handler .purchase{border-color:#ffd83d}
+.handler .t,.handler #msg:not(:empty){background:#000;padding:2px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.handler button{background:#fff;color:#000;padding:0 4px}
+.handler h2{font-size:1.9rem;font-weight:400;line-height:1.5rem}
+.handler .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;overflow-wrap:anywhere}
+.handler .sec{border-left:2px solid #fff;padding-left:12px;margin-bottom:1.5rem}
+.handler .sec>:last-child{margin-bottom:0}
+.handler .shelf p{margin:0;white-space:pre-wrap;tab-size:12}
+.handler .log{border-right:2px solid #fff;padding-right:12px;text-align:right}
+
+
+.hound{color-scheme:light;font-family:'Fredoka',system-ui,sans-serif;font-size:1.1rem;color:var(--ink);background-color:var(--bg);background-image:var(--paws)}
+.hound main{text-align:center;padding-bottom:9rem}
+.hound nav{justify-content:center}
+.hound #msg{margin:0 0 12px}
+.hound #msg:not(:empty){color:var(--cardink);display:inline-block;background:var(--card);border:4px solid var(--acc);border-radius:99px;padding:6px 16px}
+.hound .bubble{color:var(--cardink);width:11rem;aspect-ratio:1;margin:8px auto 20px;border:8px solid;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.hound .total{margin:0;line-height:1}
+.hound li{color:var(--cardink);flex-direction:column;justify-content:center;gap:2px;background:var(--card);border:4px solid;border-radius:22px;padding:12px 16px;margin:12px 0}
+.hound .reward{border-color:#1a9e48}
+.hound .penalty{border-color:#d62d33}
+.hound .purchase{border-color:#e0a000}
+.hound .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.hound .cell{color:var(--cardink);flex:0 0 calc((100% - 20px)/3);aspect-ratio:1;min-width:0;overflow:hidden;background:var(--card);border:4px solid var(--acc);border-radius:18px;padding:8px 6px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-size:.85rem}
+.hound .cell .name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.15}
+.hound .cell strong{font-size:1.15rem}
+.hound .cell button{padding:6px 14px;min-height:36px;font-size:.9rem}
+.hound #tabs{position:fixed;left:0;right:0;bottom:0;margin:0;flex-wrap:nowrap;gap:36px;background:var(--card);box-shadow:0 -8px 18px #0003;border-top:4px solid var(--acc);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+.hound #tabs button{background:none;box-shadow:none;border-radius:0;padding:0;min-height:0;display:grid;justify-items:center;gap:2px;color:var(--ink)}
+.hound #tabs svg{fill:var(--acc)}
+.hound #tabs .off svg{fill:var(--card);stroke:var(--acc);stroke-width:6}
+#q{white-space:pre-line}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+#bin{--d:clamp(2px,.68vw,5px);position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 6px);gap:calc(var(--d)*4);justify-content:center;align-items:flex-start;pointer-events:none}
+#bin:not([hidden]){display:flex}
+#bin .g{display:flex;border-top:1px solid #fff;padding-top:3px}
+#bin .n{display:flex;gap:calc(var(--d)*.75)}
+#bin .n+.n{margin-left:calc(var(--d)*3)}
+#bin i{width:var(--d);height:var(--d);border-radius:50%;background:#444}
+#bin i.on{background:#fff}
+.hound #tabs{gap:14px}
+.hound #den{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:5;width:44px;height:44px;min-height:0;padding:0;border-radius:0;background:none;display:grid;place-items:center}
+#den svg{fill:var(--den)}
+.hound .opts{max-width:20rem;margin:0 auto}
+.hound label{display:block;margin:14px 0 8px;font-weight:600}
+.hound input[type=range]{-webkit-appearance:none;appearance:none;height:18px;padding:0;border-radius:99px;border:3px solid var(--acc);background:var(--rail)}
+.hound input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--card);border:4px solid var(--acc)}
+.hound input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--acc)}
+.hound .opts button{margin-top:24px}
+.hound .opts input{margin-bottom:12px}
+.hound button{background:var(--acc);color:var(--ink2);border-radius:99px;padding:12px 20px;min-height:48px;font-weight:600}
+.hound button.off{color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 3px var(--acc)}
+.hound h2{background:var(--bg);display:inline-block;padding:2px 14px;border-radius:99px}
+.hound dialog{border:4px solid var(--acc);border-radius:24px;background:var(--card);color:var(--cardink);text-align:center}
+</style>
+</head>
+<body class="hound">
+<main>
+<nav id="tabs"></nav>
+<p id="msg" role="status"></p>
+<div id="view"></div>
+</main>
+<canvas id="snow" aria-hidden="true" hidden></canvas>
+<div id="bin" aria-hidden="true" hidden></div>
+<button id="den" type="button" aria-label="Switch to handler mode" hidden></button>
+<dialog id="dlg"><p id="q"></p><form method="dialog"><button value="yes">Yes, buy it</button><button value="no" class="off">Not yet</button></form></dialog>
+<div id="cli" hidden><span aria-hidden="true">$</span><input id="line" aria-label="Command input" placeholder="type a command, then press Enter" autocomplete="off" autocapitalize="off" maxlength="200"></div>
+<script>
+const $=id=>document.getElementById(id);
+const data={ledger:[],buys:[],store:[],tasks:[],done:[]};
+let mode='hound',tab='Points',boss=false,ready=false;
+
+function el(tag,text,props){const e=document.createElement(tag);if(text!=null)e.textContent=text;Object.assign(e,props);return e}
+const t=(tag,text,cls)=>{const w=el(tag,null,{className:cls||''});w.append(el('span',text,{className:'t'}));return w};
+const btn=(text,fn,cls)=>el('button',text,{type:'button',onclick:fn,className:cls||''});
+const total=()=>[...data.ledger,...data.buys].reduce((s,x)=>s+x.amt,0);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+async function save(col,item,id=uid()){
+  if(!cfg||!ready)return say('Still connecting. Try again in a moment.');
+  if(OWNER[col]!==cfg.role)return say(col==='buys'?'Only the Hound can buy rewards.':col==='done'?'Only the Hound can finish tasks.':'Only the Handler can do that.');
+  try{
+    await commit(OWNER[col],next=>{
+      next[col]=next[col].filter(x=>x.id!==id);
+      if(item)next[col].push({...item,id});
+    },col==='buys'?'Purchase':col==='done'?'Task done':'Update');
+    $('msg').textContent='';render();return true;
+  }catch(e){return say('That didn\u2019t save. Check your connection and try again.')}
+}
+
+const findTask=name=>data.tasks.find(x=>x.name.toLowerCase()===name.toLowerCase());
+const isDone=x=>data.done.some(d=>d.id===x.id);
+// Approving removes the task and pays it in one write, so it can't be paid twice.
+async function approve(task){
+  if(cfg.role!=="handler")return say("Only the Handler can do that.");
+  try{
+    await commit('handler',next=>{
+      if(!next.tasks.some(x=>x.id===task.id))return;
+      next.tasks=next.tasks.filter(x=>x.id!==task.id);
+      next.ledger.push({id:task.id,t:Date.now(),amt:task.pts,why:'Task: '+task.name});
+    },'Approve task');
+    render();return true;
+  }catch(e){return say('That didn\u2019t save. Check your connection and try again.')}
+}
+// A new id makes the old "done" mark stop counting.
+async function redo(task){
+  if(cfg.role!=="handler")return say("Only the Handler can do that.");
+  try{
+    await commit('handler',next=>{next.tasks=next.tasks.map(x=>x.id===task.id?{...x,id:uid()}:x)},'Redo task');
+    render();return true;
+  }catch(e){return say('That didn\u2019t save. Check your connection and try again.')}
+}
+
+// Handler command line. It sits outside #view, so typing survives live updates.
+const line=$('line');
+let busy=false;
+const say=text=>{$('msg').textContent=text;return false};
+
+async function run(v){
+  const [verb,...rest]=v.split(/\s+/),c=verb.toLowerCase(),n=Number(rest[0]),tail=rest.slice(1).join(' ').trim();
+  const whole=Number.isInteger(n)&&n>0;
+  const done=async(job,text)=>{const ok=await job;if(ok)say(text);return ok};
+  if(c==='add'||c==='remove'){
+    if(!whole||!tail)return say(`Try: ${c} 5 Coded adequately.`);
+    return done(save('ledger',{t:Date.now(),amt:c==='add'?n:-n,why:tail}),`> ${n} points ${c==='add'?'awarded':'taken'}.`);
+  }
+  if(c==='stock'){
+    const name=tail;
+    if(!whole||!name)return say('Try: stock 20 Movie night');
+    return done(save('store',{t:Date.now(),name,price:n}),`> ${name} is on the shelf.`);
+  }
+  if(c==='shelf'){
+    const name=rest.join(' ').toLowerCase(),item=data.store.find(x=>x.name.toLowerCase()===name);
+    return item?done(save('store',null,item.id),`> ${item.name} has been put away.`):say('No item has that name.');
+  }
+  if(c==='task'){
+    if(!whole||!tail)return say('Try: task 5 Make the bed');
+    if(findTask(tail))return say('That task is already set.');
+    return done(save('tasks',{t:Date.now(),name:tail,pts:n}),`> ${tail} has been assigned.`);
+  }
+  if(c==='untask'||c==='approve'||c==='redo'){
+    const name=rest.join(' ').trim();
+    if(!name)return say(`Try: ${c} Make the bed`);
+    await pull();
+    const x=findTask(name);
+    if(!x)return say('No task has that name.');
+    if(c==='untask')return done(save('tasks',null,x.id),`> ${x.name} has been cancelled.`);
+    if(!isDone(x))return say('The Hound hasn\u2019t marked that done yet.');
+    return done(c==='approve'?approve(x):redo(x),c==='approve'?`> ${x.pts} points awarded for ${x.name}.`:`> ${x.name} goes back to the Hound.`);
+  }
+  if(c==='hound'){$('msg').textContent='';mode='hound';render();return true}
+  if(c==='logout'){try{localStorage.removeItem('gp-config')}catch(e){}location.reload();return true}
+  if(c==='handler')return say('You are already the Handler.');
+  return say('Unknown command. Use add, remove, stock, shelf, task, approve, redo or untask.');
+}
+line.onkeydown=async e=>{
+  if(e.key==='Escape')line.value='';
+  else if(e.key==='Enter'&&!busy&&line.value.trim()){
+    busy=true;
+    if(await run(line.value.trim()))line.value='';
+    busy=false;
+  }
+};
+
+function help(word,syntax,text){
+  const p=el('p'),s=el('span',null,{className:'t'});
+  s.append(btn(word,()=>{line.value=word+' ';line.focus()}),' '+syntax);
+  for(const l of text.split('\n'))s.append(el('br'),l);
+  p.append(s);return p;
+}
+
+function handlerView(){
+  const sec=(...kids)=>{const d=el('div',null,{className:'sec'});d.append(...kids);return d};
+  const left=el('div'),shelf=sec(t('h2','Available rewards'));
+  shelf.classList.add('shelf');
+  for(const x of [...data.store].sort((a,b)=>a.price-b.price))shelf.append(t('p','P-'+x.price+'\t'+x.name));
+  if(!data.store.length)shelf.append(t('p','The shelf is bare. Stock a little something sweet.'));
+  const jobs=sec(t('h2','Tasks'));
+  jobs.classList.add('shelf');
+  for(const x of data.tasks)jobs.append(t('p',(isDone(x)?'[done] ':'[open] ')+x.pts+' pts  '+x.name));
+  if(!data.tasks.length)jobs.append(t('p','No tasks set. An idle dog gets ideas.'));
+  left.append(
+    sec(t('h2','Total: '+total()+' points'),
+      t('p','The ledger answers to you, Handler.')),
+    sec(help('add','number reason','So, the dog followed your orders?\nGive it a reward, and it\u2019ll beg to follow the next.'),
+      help('remove','number reason','Did the dog forget its manners?\nTake a few points back, and it will remember them.')),
+    sec(help('stock','price item','Every good dog works harder for a prize.\nPut one on the shelf and watch it try.'),
+      help('shelf','item','Is a prize too good to give away yet?\nTake it off the shelf, and the dog can only wonder.')),
+    sec(help('task','points task','Give the dog something to do.\nName what it\u2019s worth.'),
+      help('approve','task','Done to your liking? Pay up.'),
+      help('redo','task','Not good enough? Send it back.'),
+      help('untask','task','Changed your mind? Call it off.')),
+    jobs,
+    shelf);
+  const log=el('div',null,{className:'log'});
+  log.append(t('h2','Ledger'));
+  for(const x of [...data.ledger,...data.buys].sort((a,b)=>b.t-a.t)){
+    const p=t('p',(x.amt>0?'+':'')+x.amt+' '+x.why,'e '+(data.buys.includes(x)?'purchase':x.amt>0?'reward':'penalty'));
+    p.append(el('br'),el('span',new Date(x.t).toLocaleString(),{className:'t'}));
+    log.append(p);
+  }
+  const body=el('div',null,{className:'cols'});body.append(left,log);
+  $('view').replaceChildren(body);
+}
+
+function buy(item){
+  $('q').textContent=`Spend ${item.price} points on “${item.name}”?`;
+  const d=$('dlg');d.returnValue='';
+  d.onclose=async()=>{
+    if(d.returnValue!=='yes')return;
+    await pull();
+    if(total()<item.price){$('msg').textContent='Not enough points anymore.';return}
+    if(await save('buys',{t:Date.now(),amt:-item.price,why:'Bought: '+item.name}))$('msg').textContent=`You got “${item.name}”!`;
+  };
+  d.showModal();
+}
+
+const PAW='<svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><ellipse cx="50" cy="68" rx="25" ry="20"/><ellipse cx="17" cy="47" rx="9" ry="12" transform="rotate(-20 17 47)"/><ellipse cx="38" cy="26" rx="10" ry="13"/><ellipse cx="62" cy="26" rx="10" ry="13"/><ellipse cx="83" cy="47" rx="9" ry="12" transform="rotate(20 83 47)"/></svg>';
+function pawBtn(n,label){
+  const b=el('button',null,{type:'button',className:n===tab?'':'off',onclick:()=>{tab=n;$('msg').textContent='';render()}});
+  b.setAttribute('aria-pressed',String(n===tab));
+  b.innerHTML=PAW;b.append(el('span',label));
+  return b;
+}
+
+// Hound colors: hue only, so contrast never changes. Saved per viewer.
+const theme={bh:31,ah:29,dk:0};
+try{Object.assign(theme,JSON.parse(localStorage.getItem('theme')))}catch(e){}
+const pawG=tr=>`<g fill='hsl(${theme.ah},100%,50%)' opacity='.4' transform='${tr}'><ellipse cx='20' cy='27' rx='10' ry='8'/><circle cx='6' cy='17' r='4'/><circle cx='15' cy='9' r='4.5'/><circle cx='26' cy='9' r='4.5'/><circle cx='34' cy='17' r='4'/></g>`;
+const lin=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};
+function lumOf(h,sat,l){sat/=100;l/=100;const a=sat*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return .2126*lin(f(0)*255)+.7152*lin(f(8)*255)+.0722*lin(f(4)*255)}
+function applyTheme(){
+  const st=document.documentElement.style;
+  st.setProperty('--bh',theme.bh);st.setProperty('--ah',theme.ah);
+  const L=91-theme.dk*.83,lb=lumOf(theme.bh,100,L),ld=lumOf(theme.ah,100,8),ll=lumOf(theme.ah,100,97);
+  const useDark=(lb+.05)/(ld+.05)>=(ll+.05)/(lb+.05);
+  st.setProperty('--bl',L+'%');
+  st.setProperty('--ink',`hsl(${theme.ah},100%,${useDark?8:97}%)`);
+  const dark=!useDark;
+  st.setProperty('--card',dark?`hsl(${theme.bh},55%,${L+7}%)`:'#fff');
+  st.setProperty('--den',dark?`hsl(${theme.bh},55%,${L+12}%)`:`hsl(${theme.bh},100%,94%)`);
+  document.documentElement.dataset.dark=dark?'1':'';
+  document.querySelectorAll('.bubble').forEach(b=>fillBubble(b));
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150'>${pawG('translate(10 10) rotate(-20 20 20)')}${pawG('translate(85 85) rotate(25 20 20)')}</svg>`;
+  st.setProperty('--paws',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+}
+function saveTheme(){try{localStorage.setItem('theme',JSON.stringify(theme))}catch(e){}}
+const rail=l=>`linear-gradient(90deg,${[0,60,120,180,240,300,360].map(h=>`hsl(${h} 100% ${l}%)`).join(',')})`;
+function slider(id,key,l){
+  const i=el('input',null,{id,type:'range',min:0,max:360,value:theme[key]});
+  i.style.setProperty('--rail',rail(l));
+  i.oninput=()=>{theme[key]=+i.value;applyTheme();saveTheme()};
+  return i;
+}
+const bgIn=slider('bgHue','bh',58),acIn=slider('acHue','ah',50),dkIn=slider('dkLvl','dk',0);
+dkIn.max=100;dkIn.style.setProperty('--rail','linear-gradient(90deg,hsl(0 0% 91%),hsl(0 0% 8%))');
+const optsPanel=el('div',null,{className:'opts'});
+optsPanel.append(el('h2','Colors'),
+  el('label','Background',{htmlFor:'bgHue'}),bgIn,
+  el('label','Accent',{htmlFor:'acHue'}),acIn,
+  el('label','Darkness',{htmlFor:'dkLvl'}),dkIn,
+  btn('Reset colors',()=>{theme.bh=31;theme.ah=29;theme.dk=0;bgIn.value=31;acIn.value=29;dkIn.value=0;applyTheme();saveTheme()}),
+  btn('Disconnect this device',()=>{try{localStorage.removeItem('gp-config')}catch(e){}location.reload()},'off'));
+applyTheme();
+function fillBubble(b){
+  const r=Math.max(0,Math.min(1,total()/100)),h=r*120,dark=document.documentElement.dataset.dark==='1';
+  b.style.borderColor=dark?`hsl(${h} 100% 62%)`:`hsl(${h} 95% 30%)`;
+  b.style.boxShadow=dark?`0 0 18px 4px hsl(${h} 100% 55% / .75),inset 0 0 14px hsl(${h} 100% 55% / .45)`:`0 4px 0 hsl(${h} 95% 30% / .25)`;
+  b.replaceChildren(t('div',total(),'total'),t('div','points'));
+}
+const optsBubble=el('div',null,{className:'bubble'});
+$('den').innerHTML=PAW.replace('width="64" height="64"','width="24" height="24"');
+$('den').onclick=()=>{$('msg').textContent='';mode='handler';render()};
+
+// Binary clock: every digit is four dots (0-9). Groups: year, month, day, hour, minute, second.
+const bin=$('bin'),dots=[];
+for(const len of [4,2,2,2,2,2]){
+  const g=el('div',null,{className:len===4?'g y':'g'});
+  for(let k=0;k<len;k++){const nb=el('span',null,{className:'n'});for(let b=0;b<4;b++){const i=el('i');nb.append(i);dots.push(i)}g.append(nb)}
+  bin.append(g);
+}
+function tick(){
+  const n=new Date(),pad=(x,l)=>String(x).padStart(l,'0');
+  const digits=(pad(n.getFullYear(),4)+pad(n.getMonth()+1,2)+pad(n.getDate(),2)+pad(n.getHours(),2)+pad(n.getMinutes(),2)+pad(n.getSeconds(),2)).split('').map(Number);
+  digits.forEach((x,k)=>{for(let b=0;b<4;b++)dots[k*4+b].classList.toggle('on',!!((x>>(3-b))&1))});
+}
+tick();setInterval(tick,1000);
+
+// Gentle black-and-white static behind the handler's text.
+const snow=$('snow'),sc=snow.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let buf,img,last=0;
+function paint(){
+  const px=img.data;
+  for(let i=0,j=0;i<buf.length;i++,j+=4){buf[i]+=(Math.random()*44-buf[i])*.25;px[j]=px[j+1]=px[j+2]=buf[i];px[j+3]=255}
+  sc.putImageData(img,0,0);
+}
+function sizeSnow(){
+  const w=Math.ceil(innerWidth/2),h=Math.ceil(innerHeight/2);
+  snow.width=w;snow.height=h;buf=new Float32Array(w*h).map(()=>Math.random()*44);img=sc.createImageData(w,h);paint();
+}
+function loop(now){if(!snow.hidden&&!document.hidden&&now-last>90){last=now;paint()}requestAnimationFrame(loop)}
+sizeSnow();addEventListener('resize',sizeSnow);
+if(!still)requestAnimationFrame(loop);
+
+
+function render(){
+  const h=mode==='handler';
+  document.body.className=mode;
+  $('cli').hidden=!(h&&ready);
+  $('den').hidden=!(boss&&!h);
+  $('bin').hidden=!h;$('snow').hidden=!h;
+  $('tabs').replaceChildren(...(h?[]:[['Points','points'],['Tasks','tasks'],['Store','rewards'],['Options','options']]).map(([n,label])=>pawBtn(n,label)));
+  if(h&&ready){handlerView();return}
+  const out=[];
+  if(tab==='Options'){
+    fillBubble(optsBubble);optsBubble.style.visibility=ready?'visible':'hidden';
+    if(!$('view').contains(optsPanel))$('view').replaceChildren(optsBubble,optsPanel);
+    return;
+  }
+  if(!ready)out.push(t('p','Fetching\u2026'));
+  else{
+    const bubble=el('div',null,{className:'bubble'});fillBubble(bubble);out.push(bubble);
+    if(tab==='Points'){
+      const rows=[...data.ledger,...data.buys].sort((a,b)=>b.t-a.t),list=el('ul');
+      for(const x of rows){
+        const li=el('li',null,{className:data.buys.includes(x)?'purchase':x.amt>0?'reward':'penalty'});
+        li.append(t('div',x.why),t('strong',(x.amt>0?'+':'')+x.amt),t('small',new Date(x.t).toLocaleString()));
+        list.append(li);
+      }
+      out.push(rows.length?list:t('p','No entries yet.'));
+    }else if(tab==='Tasks'){
+      const list=el('ul');
+      for(const x of data.tasks){
+        const li=el('li'),b=btn(isDone(x)?'Waiting for Handler':'I did it',async()=>{
+          b.disabled=true;
+          if(!await save('done',{t:Date.now()},x.id))b.disabled=false;
+        });
+        li.style.borderColor='var(--acc)';
+        b.disabled=isDone(x);
+        li.append(t('div',x.name),t('strong',x.pts+' pts'),b);
+        list.append(li);
+      }
+      out.push(data.tasks.length?list:t('p','No tasks right now.'));
+    }else{
+      const grid=el('div',null,{className:'grid'});
+      for(const x of [...data.store].sort((a,b)=>a.price-b.price)){
+        const cell=el('div',null,{className:'cell'}),b=btn('buy',()=>buy(x));
+        b.disabled=total()<x.price;
+        cell.append(t('div',x.name,'name'),t('strong',x.price+' pts'),b);
+        grid.append(cell);
+      }
+      out.push(data.store.length?grid:t('p','The store is empty for now.'));
+    }
+  }
+  $('view').replaceChildren(...out);
+}
+
+// ---- GitHub storage ----
+// handler.json holds the ledger and the store (only the Handler writes it).
+// hound.json holds purchases (only the Hound writes it).
+let cfg=null;
+try{cfg=JSON.parse(localStorage.getItem('gp-config'))}catch(e){}
+const FILES={handler:{path:'handler.json',cols:['ledger','store','tasks']},hound:{path:'hound.json',cols:['buys','done']}};
+const OWNER={ledger:'handler',store:'handler',tasks:'handler',buys:'hound',done:'hound'};
+const sha={},etag={};
+let pulling=false,down=false;
+const apiUrl=p=>`https://api.github.com/repos/${cfg.repo}/contents/${p}`;
+const auth=()=>({Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'});
+const fromB64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function toB64(str){let bin='';for(const b of new TextEncoder().encode(str))bin+=String.fromCharCode(b);return btoa(bin)}
+const fail=status=>Object.assign(new Error('http '+status),{status});
+
+async function pullFile(key){
+  const f=FILES[key],h=auth();
+  if(etag[key])h['If-None-Match']=etag[key];
+  const r=await fetch(apiUrl(f.path),{headers:h,cache:'no-store'});
+  if(r.status===304)return false;
+  if(r.status===404){
+    sha[key]=null;etag[key]=null;
+    const had=f.cols.some(c=>data[c].length);
+    f.cols.forEach(c=>data[c]=[]);
+    return had;
+  }
+  if(!r.ok)throw fail(r.status);
+  const j=await r.json(),body=JSON.parse(fromB64(j.content));
+  etag[key]=r.headers.get('ETag');sha[key]=j.sha;
+  let changed=false;
+  for(const c of f.cols){
+    const next=Array.isArray(body[c])?body[c]:[];
+    if(JSON.stringify(next)!==JSON.stringify(data[c])){data[c]=next;changed=true}
+  }
+  return changed;
+}
+
+async function pull(){
+  if(pulling||!cfg)return;
+  pulling=true;
+  try{
+    const changed=(await Promise.all(Object.keys(FILES).map(pullFile))).some(Boolean),first=!ready;
+    ready=true;
+    if(down){down=false;$('msg').textContent=''}
+    if(changed||first)render();
+  }catch(e){
+    if(e.status===401){
+      try{localStorage.removeItem('gp-config')}catch(x){}
+      cfg=null;showSetup();say('GitHub rejected the token. Enter a new one.');
+    }else if(!down){down=true;say('Can\u2019t reach GitHub right now. Retrying\u2026')}
+  }
+  pulling=false;
+}
+
+// Writes carry the file's last-seen version. If the other device changed it first, GitHub refuses, we reload and retry.
+async function commit(key,mutate,message){
+  const f=FILES[key];
+  for(let n=0;n<4;n++){
+    const next=Object.fromEntries(f.cols.map(c=>[c,data[c].map(x=>({...x}))]));
+    mutate(next);
+    const r=await fetch(apiUrl(f.path),{method:'PUT',headers:{...auth(),'Content-Type':'application/json'},
+      body:JSON.stringify({message,content:toB64(JSON.stringify(next,null,1)),...(sha[key]?{sha:sha[key]}:{})})});
+    if(r.ok){const j=await r.json();sha[key]=j.content.sha;etag[key]=null;f.cols.forEach(c=>data[c]=next[c]);return}
+    if(r.status!==409&&r.status!==422)throw fail(r.status);
+    etag[key]=null;await pullFile(key);
+  }
+  throw fail(409);
+}
+
+function guessRepo(){
+  const h=location.hostname;
+  if(!h.endsWith('.github.io'))return '';
+  return h.split('.')[0]+'/'+(location.pathname.split('/')[1]||h);
+}
+function showSetup(){
+  document.body.className='hound';
+  const repo=el('input',null,{value:guessRepo(),placeholder:'owner/repository',ariaLabel:'Repository',autocomplete:'off'});
+  const token=el('input',null,{type:'password',placeholder:'GitHub token',ariaLabel:'GitHub token',autocomplete:'off'});
+  const go=async role=>{
+    const c={repo:repo.value.trim(),token:token.value.trim(),role};
+    if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)||!c.token)return say('Enter the repository as owner/name, plus your token.');
+    try{
+      const r=await fetch('https://api.github.com/repos/'+c.repo,{headers:{Authorization:'Bearer '+c.token},cache:'no-store'});
+      if(!r.ok)return say(r.status===401?'GitHub rejected that token.':'Couldn\u2019t open that repository with this token.');
+    }catch(e){return say('Couldn\u2019t reach GitHub.')}
+    try{localStorage.setItem('gp-config',JSON.stringify(c))}catch(e){return say('This browser won\u2019t save the connection.')}
+    location.reload();
+  };
+  const row=el('nav');
+  row.append(btn('I\u2019m the Handler',()=>go('handler')),btn('I\u2019m the Hound',()=>go('hound')));
+  const box=el('div',null,{className:'opts'});
+  box.append(el('h2','Connect'),el('p','Paste the token you made for this repository. It stays on this device.'),repo,token,row);
+  $('tabs').replaceChildren();$('den').hidden=true;$('view').replaceChildren(box);
+}
+function start(){
+  boss=cfg.role==='handler';
+  if(boss)mode='handler';
+  render();pull();
+  setInterval(()=>{if(!document.hidden)pull()},5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+}
+if(cfg?.token&&cfg?.repo&&cfg?.role)start();else showSetup();
+</script>
+</body>
+</html>
